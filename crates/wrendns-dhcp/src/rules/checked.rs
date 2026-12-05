@@ -113,6 +113,16 @@ impl HeadTracker {
         self.note_announced(g, n);
     }
 
+    /// Advances the contiguous held head for `g` up to `covered_to` after a compact state-based
+    /// pull page (or consecutive live push) covers every write through `covered_to`.
+    pub fn advance_held_to(&mut self, g: Gen, covered_to: u64) {
+        let cur = self.head.entry(g).or_insert(0);
+        if covered_to > *cur {
+            *cur = covered_to;
+        }
+        self.note_announced(g, covered_to);
+    }
+
     /// Rule 6: "**Current**: for every *G* it has heard of, the store holds every *n* announced
     /// to it with no gap, and its record names the node."
     pub fn is_current(&self, own: NodeId, rec: Option<&NodeRecord>) -> bool {
